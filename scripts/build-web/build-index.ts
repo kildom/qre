@@ -187,7 +187,7 @@ function processSamples() {
         }
         templateData.samples.push({
             title: markdownHighlight('// ' + title, 'javascript'),
-            code: markdownHighlight(code, 'javascriptwithcre'),
+            code: markdownHighlight(code, 'javascriptwithqre'),
             regexp: markdownHighlight(regexpSplitted.join('↩'), 'javascript').replace(/↩/g, '↩\n'),
             demoURL: createDemoURL(file.replace(qre`begin-of-text, repeat digit, "."`, ''), sourceCode),
         });

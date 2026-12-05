@@ -78,13 +78,13 @@ and use in an HTML tag:
 
 ### Import module
 
-```javascriptwithcre
+```javascriptwithqre
 import qre from "qre";
 ```
 
 Or, if you are using CommonJS:
 
-```javascriptwithcre
+```javascriptwithqre
 const qre = require("qre");
 ```
 
@@ -92,7 +92,7 @@ If you are using an HTML tag, the `qre` symbol is globally available and you don
 
 ### Write your first Quick Regular Expression
 
-```javascriptwithcre
+```javascriptwithqre
 const inputText = "Hello World!!!";
 
 const pattern = qre`@global;

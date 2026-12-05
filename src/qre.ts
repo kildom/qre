@@ -78,7 +78,7 @@ function escapeCharacterClass(text: string, vmode: boolean) {
  * The class extends the native JavaScript `Error` class to provide
  * error handling specifically for syntax and logic errors in the Quick Regular Expressions.
  */
-class CREError extends Error { };
+class QREError extends Error { };
 
 
 class TokenizerError extends Error {
@@ -510,7 +510,7 @@ class Context {
             }
         }
         if (stack.length === 0) {
-            return new CREError(message);
+            return new QREError(message);
         }
         let position = token?.position;
         if (position === undefined) {
@@ -524,7 +524,7 @@ class Context {
             position = beginToken.position;
             message = 'Interpolated from:';
         }
-        return new CREError(longMessage.trimEnd());
+        return new QREError(longMessage.trimEnd());
     }
 
     private formatError(info: ExpressionSource, position: number, message: string) {
@@ -787,7 +787,7 @@ class CharacterClassProperty extends InvertibleNode {
         let obj: CharacterClassProperty | undefined = undefined;
         if (token.type === TokenType.Keyword && (token.text === 'prop' || token.text === 'property')) {
             if (!ctx.info.flags.unicode) {
-                throw new CREError('Property requires <UNICODE> flag.');
+                throw new QREError('Property requires <UNICODE> flag.');
             }
             obj = new CharacterClassProperty(false);
             let id = ctx.read();
@@ -1262,7 +1262,7 @@ const cacheExpId = new WeakMap<RegExp, number>();
 let cacheExpIdLast = 1;
 
 
-function creImpl(flags: Partial<Flags>, str: TemplateStringsArray, ...values: any[]): RegExp {
+function qreImpl(flags: Partial<Flags>, str: TemplateStringsArray, ...values: any[]): RegExp {
     try {
         let raw = str.raw;
         let prefix = generatePrefixForText(raw);
@@ -1322,8 +1322,8 @@ function creImpl(flags: Partial<Flags>, str: TemplateStringsArray, ...values: an
         return result;
     } catch (err) {
         // Rethrow the error to remove internal stacktrace.
-        if (err instanceof CREError) {
-            throw new CREError(err.message);
+        if (err instanceof QREError) {
+            throw new QREError(err.message);
         }
         throw err;
     }
@@ -1335,20 +1335,20 @@ function creImpl(flags: Partial<Flags>, str: TemplateStringsArray, ...values: an
  * the Quick Regular Expression.
  */
 function qreCached(str: TemplateStringsArray, ...values: any[]): RegExp {
-    return creImpl({ cache: true }, str, ...values);
+    return qreImpl({ cache: true }, str, ...values);
 }
 
 interface QREFunction {
     (str: TemplateStringsArray, ...values: any[]): RegExp;
     cached: (str: TemplateStringsArray, ...values: any[]) => RegExp;
-    Error: typeof CREError;
+    Error: typeof QREError;
     default: QREFunction;
     qre: QREFunction;
 }
 
 const qre = Object.assign(
     function qre(str: TemplateStringsArray, ...values: any[]): RegExp {
-        return creImpl({}, str, ...values);
+        return qreImpl({}, str, ...values);
     },
     { cached: qreCached },
 ) as QREFunction;
@@ -1356,7 +1356,7 @@ const qre = Object.assign(
 export default qre;
 export { qre };
 
-qre.Error = CREError;
+qre.Error = QREError;
 
 // Fix some module importing problems
 qre.default = qre;

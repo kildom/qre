@@ -69,7 +69,7 @@ The `qre` tag function returns a standard [`RegExp`](https://developer.mozilla.o
 Put flags at the beginning of the QRE expression. Prefix each flag with `@`; flags may
 be separated by whitespace or by commas/semicolons:
 
-```javascriptwithcre
+```javascriptwithqre
 let items = input.split(qre`@ignore-case @unicode; "and"`);
 ```
 
@@ -78,12 +78,12 @@ Flag name | RegExp<br/>equivalent | Description
 `indices` | [`d`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/RegExp/hasIndices) | Generate indices.
 `global` | [`g`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/RegExp/global) | Do global search.
 `ignore-case` | [`i`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/RegExp/ignoreCase) | Case-insensitive.
-`legacy` | opposite of [`u`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/RegExp/unicode) | *HRE* support unicode surrogate pairs by default. This flag brings up old behavior which interprets surrogate pair as two separate characters and also disables `\u{}` and `\p{}`.
+`legacy` | opposite of [`u`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/RegExp/unicode) | *QRE* support unicode surrogate pairs by default. This flag brings up old behavior which interprets surrogate pair as two separate characters and also disables `\u{}` and `\p{}`.
 `unicode` | [`v`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/RegExp/unicodeSets) | Upgraded unicode (v-mode).
 `sticky` | [`y`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/RegExp/sticky) | Sticky search.
 
 You may notice that some RegExp flags are not listed above.
-The `m` and `s` flags are handled automatically by the *HRE* and you don't need to know
+The `m` and `s` flags are handled automatically by the *QRE* and you don't need to know
 about their status.
 
 > [!NOTE]
@@ -93,10 +93,10 @@ about their status.
 ## Parsing policy: cached
 
 The regular expression can be cached, so once it get translated
-into RegExp, the *HRE* will return a copy of the same object for the same
+into RegExp, the *QRE* will return a copy of the same object for the same
 input string and interpolated values. Use the `qre.cached` parsing policy:
 
-```javascriptwithcre
+```javascriptwithqre
 let match = input.match(qre.cached`repeat digit`);
 ```
 
@@ -115,11 +115,11 @@ in a variable just once and reuse it, for example in global `const`.
 
 ## Comments
 
-You can use comments inside *HRE*. They are the same as JavaScript's comments,
+You can use comments inside *QRE*. They are the same as JavaScript's comments,
 but you have to remember to escape `` ` `` and `${`
 since you are in tagged template.
 
-```javascriptwithcre
+```javascriptwithqre
 let hasMath = qre`
     /* The following expression will match
      * a simple math with two integers.
@@ -141,7 +141,7 @@ You have to escape backticks `` ` `` and interpolation begin sequence `${`.
 
 For example:
 
-```javascriptwithcre
+```javascriptwithqre
 let containsWarning = qre`@ignore-case; "warning"`.test(input);
 let numberOfLines = input.match(qre`"\n"`).length + 1;
 let hasBacktick = qre`"\`"`.test(input);
@@ -165,20 +165,20 @@ Value   | Aliases
 
 Character class matches one character in set of characters.
 
-Character class in *HRE* works the same as
+Character class in *QRE* works the same as
 [RegExp character class](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Regular_expressions/Character_class) with one exception.
 You have to escape backticks `` ` `` and interpolation begin sequence `${`.
 
 For example:
 
-```javascriptwithcre
+```javascriptwithqre
 let isNotHexString = qre`[^0-9a-fA-F]`.test(input);
 ```
 
 Complement of character class can also be expressed using `not` keyword.
 The example above can be rewritten as follows:
 
-```javascriptwithcre
+```javascriptwithqre
 let isNotHexString = qre`not [0-9a-fA-F]`.test(input);
 ```
 
@@ -195,13 +195,13 @@ Keyword | RegExp equivalent | Complement RegExp | Description | Aliases
 `word‑character` | `\w` | `\W` | Word characters (`A` to `Z`, `a` to `z`, `0` to `9`, `_`) | `word‑char`
 `line‑terminator` | `[\r\n\u2028\u2029]` | `.` without `s` flag | Character that terminates the line | `line‑term` `terminator` `term`
 
-```javascriptwithcre
+```javascriptwithqre
 let hasDigit = qre`digit`.test(input);
 ```
 
 Character class keyword can also be complemented with the `not` operator:
 
-```javascriptwithcre
+```javascriptwithqre
 let onlyDigits = input.replace(qre`@global; not digit`, '');
 ```
 
@@ -209,7 +209,7 @@ let onlyDigits = input.replace(qre`@global; not digit`, '');
 
 Character class that matches specific unicode property uses `property` (alias `prop`) keyword followed by actual property enclosed in `< >`.
 
-```javascriptwithcre
+```javascriptwithqre
 let hasNonEnglishLetters = qre`lookahead not [A-Z], prop<Letter>`.test(input);
 ```
 
@@ -226,7 +226,7 @@ Quantifiers tells how many times the following node must match.
 Those are equivalents of `?`, `*`, `+`, `{n,m}` in RegExp notation.
 For example:
 
-```javascriptwithcre
+```javascriptwithqre
 let numberLessThan100 = qre`optional [1-9], digit`;
 ```
 
@@ -249,7 +249,7 @@ The above "greedy" quantifiers can be prefixed with `lazy‑` or `non‑greedy�
 It will make the quantifier lazy (non-greedy) which is equivalent of adding `?` sign in the standard RegExp.
 For example:
 
-```javascriptwithcre
+```javascriptwithqre
 let matchQuotedText = qre`["], lazy-repeat any, ["]`;
 ```
 
@@ -262,7 +262,7 @@ let matchQuotedText = qre`["], lazy-repeat any, ["]`;
 Literals, character classes, and also other nodes described below can be
 separated by comma or semicolon (`,` or `;`) to provide sequence of matches. For example:
 
-```javascriptwithcre
+```javascriptwithqre
 let hasGrayInAnyForm = qre`"gr", [ae], "y"`.test(input);
 ```
 
@@ -270,13 +270,13 @@ The comma and semicolon have the same meaning, but for better readability:
 
 * use comma to separate expressions in a single line, for example:
 
-    ```javascriptwithcre
+    ```javascriptwithqre
     let matchNumber = qre`optional [+-], at-least-1 digit`;
     ```
 
 * use semicolon to separate expressions between lines by placing it at the end of a line, for example:
 
-    ```javascriptwithcre
+    ```javascriptwithqre
     let matchNumber = qre`
         optional [+-];
         at-least-1 digit;
@@ -286,7 +286,7 @@ The comma and semicolon have the same meaning, but for better readability:
 Empty expression between separators are ignored.
 Separator after closing bracket or parenthesis is optional, for example:
 
-```javascriptwithcre
+```javascriptwithqre
 let addressWithUserName = qre`
     optional {
         lazy-repeat any;
@@ -304,7 +304,7 @@ Multiple `or`s can be used to make an alternative of more expressions.
 
 The same example as above, but using `or`:
 
-```javascriptwithcre
+```javascriptwithqre
 let hasGrayInAnyForm = qre`"gray" or "grey"`.test(input);
 ```
 
@@ -312,7 +312,7 @@ All prefix (unary) operators have higher precedence, so `or` operator is applied
 prefixes on both sides. If left or right hand expression contains multiple prefix operators surround it with
 the parentheses for better readability. For example:
 
-```javascriptwithcre
+```javascriptwithqre
 // This is more readable:
 let pattern = qre`(other: lazy-repeat not digit) or (optional digit)`;
 // than that:
@@ -331,13 +331,13 @@ but for clarity, you should use `( )` to group nodes in single line, and
 
 The same example as above, but with parentheses `( )`:
 
-```javascriptwithcre
+```javascriptwithqre
 let hasDarkGrayInAnyForm = qre`(optional "dark ", "gray") or (optional "dark ", "grey")`.test(input);
 ```
 
 Or, multi-line variant:
 
-```javascriptwithcre
+```javascriptwithqre
 let hasDarkGrayInAnyForm = qre`
     {
         optional "dark ", "gray";
@@ -374,13 +374,13 @@ Keyword | RegExp equivalent | Description | Aliases
 
 For example:
 
-```javascriptwithcre
+```javascriptwithqre
 let isJPEG = qre`@ignore-case; (".jpeg" or ".jpg"), end-of-text`.test(fileName);
 ```
 
 Boundary assertion can be complemented with the `not` operator, for example:
 
-```javascriptwithcre
+```javascriptwithqre
 let tabInTheMiddleOfLine = qre`not begin-of-line, "\t"`.test(fileName);
 ```
 
@@ -404,7 +404,7 @@ to get Negated assertion.
 The named capturing group looks similar to the labels in JavaScript.
 It is a name with colon at the end `name:`.
 
-```javascriptwithcre
+```javascriptwithqre
 let match = input.match(qre`
     user: at-least-1 [a-zA-Z_.-];
     "@";
@@ -422,7 +422,7 @@ The positional capturing group uses integer as a capturing group name.
 The capturing group counts from `1`.
 It counts up for every capturing group (both named and positional) as in classic RegExp patterns.
 
-```javascriptwithcre
+```javascriptwithqre
 let match = input.match(qre`
     1: at-least-1 [a-zA-Z_.-];
     "@";
@@ -438,7 +438,7 @@ You can match previously captured string using `match` operator followed by
 capturing group name or number enclosed by `< >`.
 
 
-```javascriptwithcre
+```javascriptwithqre
 let hasRepeatingWords = qre`
     firstWord: at-least-1 word-char;
     at-least-1 not word-char;
@@ -448,15 +448,15 @@ let hasRepeatingWords = qre`
 
 ## Interpolation
 
-Other values and expressions can be added to the *HRE* using interpolation.
+Other values and expressions can be added to the *QRE* using interpolation.
 There are tree kinds of interpolations: string interpolation, character class interpolation, expression interpolation.
 
 ### String interpolation
 
 You can place arbitrary string into the string literal. You don't need to
-escape it before using, the *HRE* will handle that for you.
+escape it before using, the *QRE* will handle that for you.
 
-```javascriptwithcre
+```javascriptwithqre
 function hasVerbInAnyForm(text, verb) {
     return qre`@ignore-case;
         word-boundary;
@@ -466,20 +466,20 @@ function hasVerbInAnyForm(text, verb) {
 }
 ```
 
-If the interpolated value is *HRE*, error will be thrown.
+If the interpolated value is *QRE*, error will be thrown.
 If it is not a string, it will be converted to string.
 
 ### Character class interpolation
 
 You can place arbitrary string into the character class.
 Each character from the string will be added to matching set of that class.
-You don't need to escape it before using, the *HRE* will handle that for you.
+You don't need to escape it before using, the *QRE* will handle that for you.
 
 Characters from interpolated value are added with escaping,
 so value `a-f` will be interpreted as `a\-f`. If this is not your intention,
 you must specify each character in the interpolated string - `abcdef`.
 
-```javascriptwithcre
+```javascriptwithqre
 function isInteger(text, isHex) {
     const additionalCharacters = isHex ? "abcdef" : "";
     return qre`@ignore-case;
@@ -490,16 +490,16 @@ function isInteger(text, isHex) {
 }
 ```
 
-If the interpolated value is *HRE*, error will be thrown.
+If the interpolated value is *QRE*, error will be thrown.
 If it is not a string, it will be converted to string.
 
 ### Expression interpolation
 
-You can reuse *HRE* expression in another expression.
-The input expression must be a *HRE* expression created with the `qre` tag or a string.
-There is a slide difference between interpolating *HRE* expression and a string:
+You can reuse *QRE* expression in another expression.
+The input expression must be a *QRE* expression created with the `qre` tag or a string.
+There is a slide difference between interpolating *QRE* expression and a string:
 
-* Interpolated *HRE* expression becomes an atom, so, for example, adding `repeat`
+* Interpolated *QRE* expression becomes an atom, so, for example, adding `repeat`
   quantifier will affect entire interpolated expression.
   The `ignoreCase`, `unicode` and `legacy` flags must be the same in both
   expressions. JavaScript does not allow to change RegExp flags in the middle of
@@ -508,7 +508,7 @@ There is a slide difference between interpolating *HRE* expression and a string:
   adding `repeat` quantifier will affect only the first atom in
   the interpolated expression.
 
-```javascriptwithcre
+```javascriptwithqre
 const number = qre`
     optional [+-];                   // Sign
     {
@@ -544,11 +544,11 @@ function validateJSONArrayOfNumbers(text) {
 }
 ```
 
-If it is possible, try to interpolate *HRE* expression instead of strings.
-Use string only when interpolated expression is not a full *HRE* expression.
+If it is possible, try to interpolate *QRE* expression instead of strings.
+Use string only when interpolated expression is not a full *QRE* expression.
 
 For example:
-```javascriptwithcre
+```javascriptwithqre
 function validateWord(text, allowEmpty) {
     let quantifier = allowEmpty ? 'repeat' : 'at-least-1';
     return qre.cached`

@@ -118,10 +118,10 @@ export function registerExtensions() {
     });
     let js = hljs.getLanguage('javascript').rawDefinition();
 
-    let jscre = {
+    let jsqre = {
         ...js,
         aliases: [],
-        name: 'javascriptwithcre',
+        name: 'javascriptwithqre',
         contains: [
             {
                 begin: /qre(?:\.cached)?`/,
@@ -152,7 +152,7 @@ export function registerExtensions() {
             ...js.contains,
         ],
     }
-    hljs.registerLanguage('javascriptwithcre', () => jscre);
+    hljs.registerLanguage('javascriptwithqre', () => jsqre);
 
     showdown.extension('gitHubAlerts', function () {
         let myext1 = {
