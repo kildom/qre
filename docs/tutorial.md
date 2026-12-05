@@ -120,20 +120,19 @@ There are some [aliases](docs.md#string-literal-alias) that you can use instead 
 You may notice in the example above that the HRE added some flags to the RegExp object.
 The `m` and `s` flags are controlled automatically by the HRE based on
 your expression. You don't need to worry about them.
-You can control the remaining flags by specifying them after the `qre` tag.
-
-The flags syntax is following:
+You can control the remaining flags by putting them at the beginning of the QRE
+expression and prefixing each flag with `@`:
 
 ```javascript
-const pattern = qre.flag1.flag2.flag3`... expression ...`;
+const pattern = qre`@global @ignore-case; ... expression ...`;
 ```
 
 You can read more about flags in the [documentation](docs.md#flags).
-For now, we will use `ignoreCase` flag to allow both upper and lower case
+For now, we will use the `@ignore-case` flag to allow both upper and lower case
 letters in our replacement:
 
 ```javascriptwithcre
-const myFirstExp = qre.ignoreCase`"world"`;
+const myFirstExp = qre`@ignore-case; "world"`;
 ```
 [try it](https://kildom.github.io/qre-web-demo/#1KykFGp2ZmKNrqJebVczAhR6TyBGpZM3FBclOuZVumUXFJcBCARKryHGoBPRHTopSAlwxuNQAqlPySM3JyVcIB0krKioCTYPIF6UWl+aAFIAVwksDhB06CkrAoqQsNS8zNa8EVBgBA7lIASgB1FkMDOxiJU2oZbCMDzESKIosiDAQKAEA)
 
@@ -152,7 +151,7 @@ Use it now to remove all the non-english letters from a string.
 Add the following line to the end of your script:
 
 ```javascriptwithcre
-console.log(result.replace(qre.global`[^a-zA-Z]`, ''));
+console.log(result.replace(qre`@global; [^a-zA-Z]`, ''));
 ```
 [try it](https://kildom.github.io/qre-web-demo/#1KykFGp2ZmKNrqJebVczAhR6TyBGpZM3FBclOuZVumUXFJcBCARKryHGoBPRHTopSAlwxuNQAqlPySM3JyVcIB0krKioCTYPIF6UWl+aAFIAVwksDhB06CkrAoqQsNS8zNa8EVBgBA7lIASgB1FkMDOxiJU2oZbCMDzESKIosiDAQTQKiGm4xyD/QtBkdl6hb5agbFZugo6CurgnUBwA=)
 
@@ -175,7 +174,7 @@ We will replace all the whitespace characters with underscore.
 Add it to the end of the script.
 
 ```javascriptwithcre
-console.log(result.replace(qre.global`whitespace`, '_'));
+console.log(result.replace(qre`@global; whitespace`, '_'));
 ```
 [try it](https://kildom.github.io/qre-web-demo/#1KykFGp2ZmKNrqJebVczAhR6TyBGpZM3FBclOuZVumUXFJcBCARKryHGoBPRHTopSAlwxuNQAqlPySM3JyVcIB0krKioCTYPIF6UWl+aAFIAVwksDhB06CkrAoqQsNS8zNa8EVBgBA7lIASgB1FkMDOxiJU2oZbCMDzESKIosiDAQTQKiGm4xyD/QtBkdl6hb5agbFZugo6Curkm0PkS0gjTGg3UCAA==)
 
@@ -191,7 +190,7 @@ Replace all non-whitespace characters with a question mark.
 Add the following to the script:
 
 ```javascriptwithcre
-console.log(result.replace(qre.global`not whitespace`, '?'));
+console.log(result.replace(qre`@global; not whitespace`, '?'));
 ```
 [try it](https://kildom.github.io/qre-web-demo/#1KykFGp2ZmKNrqJebVczAhR6TyBGpZM3FBclOuZVumUXFJcBCARKryHGoBPRHTopSAlwxuNQAqlPySM3JyVcIB0krKioCTYPIF6UWl+aAFIAVwksDhB06CkrAoqQsNS8zNa8EVBgBA7lIASgB1FkMDOxiJU2oZbCMDzESKIosiDAQTQKiGm4xyD/QtBkdl6hb5agbFZugo6Curkm0PkS0gjTGk6ATlNhQdduDdQMA)
 
@@ -220,7 +219,7 @@ Start again with a new script called `tutorial-2.mjs`:
 ```javascriptwithcre
 import qre from "qre";
 
-const mySecondExp = qre.global`"gr", [ae], "y"`;
+const mySecondExp = qre`@global; "gr", [ae], "y"`;
 
 const input = "The Englishman's hair is grey. The American's hair is gray.";
 const result = input.replace(mySecondExp, "white");
@@ -246,7 +245,7 @@ The Englishman's hair is white. The American's hair is white.
 Now, look at our expression:
 
 ```javascriptwithcre
-const mySecondExp = qre.global`"gr", [ae], "y"`;
+const mySecondExp = qre`@global; "gr", [ae], "y"`;
 ```
 
 We have `"gr"` string literal, `[ae]` character class, and `"y"` string literal.
@@ -255,7 +254,7 @@ You can also use semicolon `;` which is recommended for multiline
 expressions, so give it a try and rewrite the expression in multiline form:
 
 ```javascriptwithcre
-const mySecondExp = qre.global`
+const mySecondExp = qre`@global;
     "gr";
     [ae];
     "y";
@@ -272,7 +271,7 @@ The redundant separators are ignored.
 As in JavaScript, semicolons at the end of line are optional, so the same expression without semicolons will be:
 
 ```javascriptwithcre
-const mySecondExp = qre.global`
+const mySecondExp = qre`@global;
     "gr"
     [ae]
     "y"
@@ -290,7 +289,7 @@ The `or` operator is equivalent to `|` in standard RegExp.
 We can rewrite previous expression to use `or` instead of character class.
 
 ```javascriptwithcre
-const mySecondExp = qre.global`"gray" or "grey"`;
+const mySecondExp = qre`@global; "gray" or "grey"`;
 ```
 [try it](https://kildom.github.io/qre-web-demo/#1KykFGp2ZmKNrpJebVczAhR6TyBGpZM3FBclOuZXBqUBWCrBUgEQrLDKV0osSK5VAiRnISq1USoBrAZcdQMVKIRmpCq556TmZxRm5iXnqxQoZiZlFCpnFQCemVuopgKQdc1OLMpPRJBMr9YAOgBhWlFpcmgMyDWwqvABBcpaOghI4bJU0oS6AlQkQrUBRZEEkjUAZAA==)
 
@@ -305,7 +304,7 @@ We apply `or` operator on entire words in the expression above.
 Now, try to apply `or` only to letters are different.
 
 ```javascriptwithcre
-const mySecondExp = qre.global`"gr", "a" or "e", "y"`;
+const mySecondExp = qre`@global; "gr", "a" or "e", "y"`;
 ```
 [try it](https://kildom.github.io/qre-web-demo/#1XVQxDsIwDGTOKyIvCAkysDIx8AJ4ABZYjVHSIaZDfl8naauom+XTXU655P6TSjOGy9XFnxzMPsk+SLgZ075TzE/S6aut0GJdw4QhwdkCQnnPQGXO8N54tUCUAS9P9jEOgcVHHI9iPXKyLOqTsrMFvkdK/NmBmJ26aGKJZApFrapuLdJ509PrBcNpcbAWQ6Pqtl92REVm)
 
@@ -327,7 +326,7 @@ Additionally, we need to extend our sample string.
 ```javascriptwithcre
 import qre from "qre";
 
-const mySecondExp = qre.global`("gr", "a" or "e", "y") or "silver"`;
+const mySecondExp = qre`@global; ("gr", "a" or "e", "y") or "silver"`;
 
 const input = `The Englishman's hair is grey
     The American's hair is gray.
@@ -351,7 +350,7 @@ The Englishman's hair is white
 Have a look at our expression now:
 
 ```javascriptwithcre
-const mySecondExp = qre.global`("gr", "a" or "e", "y") or "silver"`;
+const mySecondExp = qre`@global; ("gr", "a" or "e", "y") or "silver"`;
 ```
 
 We surrounded the expression responsible for `gray` and `grey`
@@ -363,7 +362,7 @@ groups that span multiple lines.
 We can rewrite the expression for multiple lines:
 
 ```javascriptwithcre
-const mySecondExp = qre.global`
+const mySecondExp = qre`@global;
     {
         "gr", "a" or "e", "y";
     } or {
@@ -388,7 +387,7 @@ The comments works exactly the same as in JavaScript. Use `//` or `/* */`.
 Add some comments to our last expression. The expression is so simple that the comments are not needed, but let's do it anyway.
 
 ```javascriptwithcre
-const mySecondExp = qre.global`
+const mySecondExp = qre`@global;
     /*
      * The expression matches "silver" and "gray" in both forms.
      */
@@ -539,7 +538,7 @@ We will try to extract any quotations from input text.
 ```javascriptwithcre
 import qre from "qre";
 
-const quotesExtract = qre.global`["], repeat any, ["]`;
+const quotesExtract = qre`@global; ["], repeat any, ["]`;
 
 const input = `
     "Gregory, o' my word, we'll not carry coals." said Sampson.
@@ -578,7 +577,7 @@ To make quantifier "lazy" add `lazy-` prefix to it.
 Our expression is now:
 
 ```javascriptwithcre
-const quotesExtract = qre.global`["], lazy-repeat any, ["]`;
+const quotesExtract = qre`@global; ["], lazy-repeat any, ["]`;
 ```
 [try it](https://kildom.github.io/qre-web-demo/#1XZSxDsIgEIadeYoLS2OCTG7Oxs3FsWlSYkmKuRYtJYpP7wGtabtyfMfP3f03ekptFB6Osnu4Hdt2ctlIfmIs2+nlLck+f8aoNTd2bmfJKwGovoGoXNw+CKDT+k+nNUJUzeJ08wultwNdsgV0IZVBwFsXiKn0scoB7pbMJTk4ZRq4qe7pbC8zf7UConPHVvfEgWutx4bGgCBEo4fIxR1jyPbTY5KRnKxm0M5jlJNkTTto9cH9pHxeKyXZIlMVhZaRLfYD)
 
@@ -602,7 +601,7 @@ We can do it with named capturing group.
 The syntax is similar to JavaScript's label.
 
 ```javascriptwithcre
-const quotesExtract = qre.global`
+const quotesExtract = qre`@global;
     ["];
     quotation: lazy-repeat any;
     ["];
@@ -617,7 +616,7 @@ To see the groups, we need to modify the script a little bit more:
 ```javascriptwithcre
 import qre from "qre";
 
-const quotesExtract = qre.global`
+const quotesExtract = qre`@global;
     ["];
     quotation: lazy-repeat any;
     ["];
@@ -647,7 +646,7 @@ And see the result:
 Now, extract also first word from the quote.
 
 ```javascriptwithcre
-const quotesExtract = qre.global`
+const quotesExtract = qre`@global;
     ["];
     quotation: {
         firstWord: repeat word-char;
@@ -697,7 +696,7 @@ Prepare a new file `tutorial-5.mjs` for this:
 ```javascriptwithcre
 import qre from "qre";
 
-const quotesReplace = qre.global`
+const quotesReplace = qre`@global;
     ["];
     1: lazy-repeat any;
     ["];
@@ -769,7 +768,7 @@ From ancient grudge break to new mutiny,
 Where civil blood makes civil hands unclean.
 `;
 
-const boundaries = qre.global`
+const boundaries = qre`@global;
     bot: begin-of-text
     or eot: end-of-text
     or bol: begin-of-line
@@ -875,7 +874,7 @@ From ancient grudge break to new mutiny,
 Where civil blood makes civil hands unclean.
 `;
 
-const boundaries = qre.global`
+const boundaries = qre`@global;
     (bot: begin-of-text) or (not begin-of-text);
     (eot: end-of-text) or (not end-of-text);
     (bol: begin-of-line) or (not begin-of-line);

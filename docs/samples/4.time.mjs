@@ -4,7 +4,8 @@ import qre from 'qre';
 
 // Quick Regular Expression
 
-const minutesAndSoOn = qre.ignoreCase`
+const minutesAndSoOn = qre`
+    @ignore-case;
     ":", [0-5], digit;                    // Minutes
     optional {
         ":", [0-5], digit;                // Seconds
@@ -12,7 +13,9 @@ const minutesAndSoOn = qre.ignoreCase`
     }
 `;
 
-const time = qre.global.ignoreCase`
+const time = qre`
+    @global;
+    @ignore-case;
     {
         // 12-hour format
         {

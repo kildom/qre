@@ -28,7 +28,7 @@ export function buildDocs() {
     for (let file of markdownFiles) {
         let html = convertMarkdownFile(file, false);
         let menu = convertMarkdownFile('_menu.md', false);
-        let all = html.matchAll(qre.global.cache`
+        let all = html.matchAll(qre.cached`@global;
             "<h", level: digit;
             lazy-repeat any;
             "id=", ["], id: lazy-repeat any, ["];

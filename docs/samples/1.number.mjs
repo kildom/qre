@@ -4,7 +4,8 @@ import qre from 'qre';
 
 // Quick Regular Expression
 
-const number = qre.global`
+const number = qre`
+    @global;
     optional [+-];                    // Sign
     {
         at-least-1 digit;             // Integral part

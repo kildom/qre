@@ -94,9 +94,9 @@ class TokenizerError extends Error {
 // #region Generated Regular Expressions
 
 
-const tokenRegExpBase = /[\r\t\v\f \xA0\uFEFF]*(?:(?<begin>[{(])|(?<end>[)}])|(?<separator>[,;])|(?<newLine>\n)|(?<label>[a-zA-Z_][a-zA-Z0-9_]*|[1-9][0-9]*):|(?<keyword>[a-zA-Z0-9\u2011\\-]+)|(?<literal>(?<_literalQuote>["'])(?:\\.|.)*?\k<_literalQuote>)|<(?<identifier>.*?)>|\[(?<complement>\^)?(?<characterClass>(?:\\.|.)*?)\]|(?<prefix>`[A-Z]{3,})(?<index>[0-9]+)\}|(?<comment1>\/\*.*?\*\/)|(?<comment2>\/\/.*?)$)[\r\t\v\f \xA0\uFEFF]*/msy;
+const tokenRegExpBase = /[\r\t\v\f \xA0\uFEFF]*(?:(?<begin>[{(])|(?<end>[)}])|(?<separator>[,;])|(?<newLine>\n)|(?<label>[a-zA-Z_][a-zA-Z0-9_]*|[1-9][0-9]*):|(?<flag>@(?:indices|global|ignore-case|legacy|unicode|sticky))(?=[\r\t\v\f \xA0\uFEFF\n,;]|$)|(?<keyword>[a-zA-Z0-9\u2011\\-]+)|(?<literal>(?<_literalQuote>["'])(?:\\.|.)*?\k<_literalQuote>)|<(?<identifier>.*?)>|\[(?<complement>\^)?(?<characterClass>(?:\\.|.)*?)\]|(?<prefix>`[A-Z]{3,})(?<index>[0-9]+)\}|(?<comment1>\/\*.*?\*\/)|(?<comment2>\/\/.*?)$)[\r\t\v\f \xA0\uFEFF]*/msy;
 
-const tokenRegExpVMode = /[\r\t\v\f \xA0\uFEFF]*(?:(?<begin>[{(])|(?<end>[)}])|(?<separator>[,;])|(?<newLine>\n)|(?<label>[a-zA-Z_][a-zA-Z0-9_]*|[1-9][0-9]*):|(?<keyword>[a-zA-Z0-9\u2011\\-]+)|(?<literal>(?<_literalQuote>["'])(?:\\.|.)*?\k<_literalQuote>)|<(?<identifier>.*?)>|(?<characterClassVMode>\[)(?<complement>\^)?|(?<prefix>`[A-Z]{3,})(?<index>[0-9]+)\}|(?<comment1>\/\*.*?\*\/)|(?<comment2>\/\/.*?)$)[\r\t\v\f \xA0\uFEFF]*/msy;
+const tokenRegExpVMode = /[\r\t\v\f \xA0\uFEFF]*(?:(?<begin>[{(])|(?<end>[)}])|(?<separator>[,;])|(?<newLine>\n)|(?<label>[a-zA-Z_][a-zA-Z0-9_]*|[1-9][0-9]*):|(?<flag>@(?:indices|global|ignore-case|legacy|unicode|sticky))(?=[\r\t\v\f \xA0\uFEFF\n,;]|$)|(?<keyword>[a-zA-Z0-9\u2011\\-]+)|(?<literal>(?<_literalQuote>["'])(?:\\.|.)*?\k<_literalQuote>)|<(?<identifier>.*?)>|(?<characterClassVMode>\[)(?<complement>\^)?|(?<prefix>`[A-Z]{3,})(?<index>[0-9]+)\}|(?<comment1>\/\*.*?\*\/)|(?<comment2>\/\/.*?)$)[\r\t\v\f \xA0\uFEFF]*/msy;
 
 const quantifierRegExp = /^(?<lazy>lazy-|non-greedy-)?(?:(?<optional>optional)|(?<repeat>repeat)|(?:repeat-)?(?:(?:at-)?(?:(?<least>least-)|(?<most>most-))(?<count>\d+)|(?<min>\d+)(?:-to-(?<max>\d+))?)(?:-times?)?)$/su;
 
@@ -108,8 +108,7 @@ const quantifierRegExp = /^(?<lazy>lazy-|non-greedy-)?(?:(?<optional>optional)|(
 
 
 /**
- * Regular expression flags. Meaning the same as in RegExp class with additional `cache` field that controls
- * Quick Regular Expression cache.
+ * Regular expression flags and Quick Regular Expression parsing policy.
  */
 interface Flags {
     multiline: boolean;
@@ -228,6 +227,7 @@ interface TokenRegExpGroups {
     complement?: string;
     prefix?: string;
     index?: string;
+    flag?: string;
     comment1?: string;
     comment2?: string;
 }
@@ -271,7 +271,7 @@ function matchVModeCharacterClass(text: string, index: number) {
  * @returns Array of tokens.
  */
 function tokenize(text: string, interpolationPrefix: string, values: (string | ExpressionTokenized)[],
-    flags: Flags): Token[] {
+    flags: Flags, allowFlagsInitially = true): Token[] {
 
     let result: Token[] = [];
     let tokenRegex = new RegExp(flags.unicodeSets ? tokenRegExpVMode : tokenRegExpBase);
@@ -279,25 +279,45 @@ function tokenize(text: string, interpolationPrefix: string, values: (string | E
     let position = 0;
     let prefixReplace: RegExp = new RegExp(interpolationPrefix + '([0-9]+)\\}', 'g');
     let beginOfLine = true;
+    let flagsArea = allowFlagsInitially;
 
     while ((groups = tokenRegex.exec(text)?.groups)) {
         let nextBeginOfLine = false;
-        if (groups.begin !== undefined) {
+        if (groups.flag !== undefined) {
+            if (!flagsArea) {
+                throw new TokenizerError(position, 'Flags are only allowed at the beginning of the expression.');
+            }
+            switch (groups.flag) {
+                case '@indices': flags.indices = true; break;
+                case '@global': flags.global = true; break;
+                case '@ignore-case': flags.ignoreCase = true; break;
+                case '@legacy': flags.unicode = false; break;
+                case '@unicode': flags.unicodeSets = true; break;
+                case '@sticky': flags.sticky = true; break;
+            }
+        } else if (groups.separator !== undefined && flagsArea) {
+            // Separators before the expression are allowed but are not parser tokens.
+        } else if (groups.begin !== undefined) {
+            flagsArea = false;
             // Parentheses or braces begin.
             result.push({ position, beginOfLine, type: TokenType.Begin });
         } else if (groups.end !== undefined) {
+            flagsArea = false;
             // Parentheses or braces end.
             result.push({ position, beginOfLine, type: TokenType.End });
         } else if (groups.separator !== undefined) {
+            flagsArea = false;
             // Separator.
             result.push({ position, beginOfLine, type: TokenType.Separator });
         } else if (groups.newLine !== undefined) {
             // New line.
             nextBeginOfLine = true;
         } else if (groups.label !== undefined) {
+            flagsArea = false;
             // Label (capturing group begin).
             result.push({ position, beginOfLine, type: TokenType.Label, text: groups.label });
         } else if (groups.keyword !== undefined) {
+            flagsArea = false;
             // Keyword.
             result.push({
                 position,
@@ -306,6 +326,7 @@ function tokenize(text: string, interpolationPrefix: string, values: (string | E
                 text: groups.keyword.toLowerCase().replace(/\u2011/g, '-'),
             });
         } else if (groups.literal !== undefined) {
+            flagsArea = false;
             // Literal string (can contains interpolation).
             let content = groups.literal;
             // Replace interpolation placeholders.
@@ -333,9 +354,11 @@ function tokenize(text: string, interpolationPrefix: string, values: (string | E
                 throw new TokenizerError(position, 'Error parsing string literal.');
             }
         } else if (groups.identifier !== undefined) {
+            flagsArea = false;
             // Identifier.
             result.push({ position, beginOfLine, type: TokenType.Identifier, text: groups.identifier });
         } else if (groups.characterClass !== undefined || groups.characterClassVMode !== undefined) {
+            flagsArea = false;
             // Character class.
             let content: string;
             if (groups.characterClass !== undefined) {
@@ -367,6 +390,7 @@ function tokenize(text: string, interpolationPrefix: string, values: (string | E
                 complement: !!groups.complement,
             });
         } else if (groups.prefix === interpolationPrefix) {
+            flagsArea = false;
             // Placeholder - another expression interpolated directly here.
             let value = values[parseInt(groups.index as string)];
             if (typeof value === 'string') {
@@ -378,7 +402,7 @@ function tokenize(text: string, interpolationPrefix: string, values: (string | E
                     type: TokenType.InterpolationBegin,
                     source: { sourceCode: value, interpolationPrefix: innerPrefix, flags },
                 });
-                let innerTokens = tokenize(value, innerPrefix, [], flags);
+                let innerTokens = tokenize(value, innerPrefix, [], flags, false);
                 let firstRealToken = innerTokens.find(token =>
                     (token.type !== TokenType.InterpolationBegin && token.type !== TokenType.InterpolationEnd));
                 if (firstRealToken) {
@@ -505,7 +529,7 @@ class Context {
 
     private formatError(info: ExpressionSource, position: number, message: string) {
         let linesBefore = info.sourceCode.substring(0, position).split('\n');
-        let lineBefore = linesBefore.at(-1) as string;
+        let lineBefore = linesBefore[linesBefore.length - 1] as string;
         let lineAfter = info.sourceCode.substring(position).match(/^.*/)?.[0] || '';
         let lineNumber = linesBefore.length;
         let columnNumber = lineBefore.length + 1;
@@ -1236,7 +1260,6 @@ type CacheNode = Map<string | number, CacheNode | RegExp>;
 const cache = new Map<string, CacheNode | RegExp>();
 const cacheExpId = new WeakMap<RegExp, number>();
 let cacheExpIdLast = 1;
-const proxyCache: { [key: string]: typeof qre } = {};
 
 
 function creImpl(flags: Partial<Flags>, str: TemplateStringsArray, ...values: any[]): RegExp {
@@ -1307,54 +1330,36 @@ function creImpl(flags: Partial<Flags>, str: TemplateStringsArray, ...values: an
 }
 
 
-const proxyHandler = {
-    apply(target: object, thisArg: any, argumentsList: any[]) {
-        let obj = (target as any)();
-        return creImpl(obj, ...(argumentsList as [TemplateStringsArray, string]));
-    },
-    get(target: object, prop: string) {
-        let obj = (target as any)();
-        let id = obj._id + prop;
-        if (id in proxyCache) return proxyCache[id];
-        let update: any;
-        switch (prop) {
-            case 'indices': update = { indices: true }; break;
-            case 'global': update = { global: true }; break;
-            case 'ignoreCase': update = { ignoreCase: true }; break;
-            case 'legacy': update = { unicode: false }; break;
-            case 'unicode': update = { unicodeSets: true }; break;
-            case 'sticky': update = { sticky: true }; break;
-            case 'cache': update = { cache: true }; break;
-            default: throw new Error(`Unknown flag ${prop}.`);
-        };
-        let newObj = { ...obj, ...update, _id: id };
-        proxyCache[id] = (new Proxy(() => newObj, proxyHandler) as any);
-        return proxyCache[id];
-    }
-};
-
-
 /**
  * The function is a tagged template literal function that produces RegExp object from
  * the Quick Regular Expression.
  */
-export default function qre(str: TemplateStringsArray, ...values: any[]): RegExp {
-    return creImpl({}, str, ...values);
+function qreCached(str: TemplateStringsArray, ...values: any[]): RegExp {
+    return creImpl({ cache: true }, str, ...values);
 }
 
+interface QREFunction {
+    (str: TemplateStringsArray, ...values: any[]): RegExp;
+    cached: (str: TemplateStringsArray, ...values: any[]) => RegExp;
+    Error: typeof CREError;
+    default: QREFunction;
+    qre: QREFunction;
+}
 
-qre.indices = new Proxy(() => ({ _id: 'indices', indices: true }), proxyHandler) as typeof qre;
-qre.global = new Proxy(() => ({ _id: 'global', global: true }), proxyHandler) as typeof qre;
-qre.ignoreCase = new Proxy(() => ({ _id: 'ignoreCase', ignoreCase: true }), proxyHandler) as typeof qre;
-qre.legacy = new Proxy(() => ({ _id: 'legacy', unicode: false }), proxyHandler) as typeof qre;
-qre.unicode = new Proxy(() => ({ _id: 'unicode', unicodeSets: true }), proxyHandler) as typeof qre;
-qre.sticky = new Proxy(() => ({ _id: 'sticky', sticky: true }), proxyHandler) as typeof qre;
-qre.cache = new Proxy(() => ({ _id: 'cache', cache: true }), proxyHandler) as typeof qre;
+const qre = Object.assign(
+    function qre(str: TemplateStringsArray, ...values: any[]): RegExp {
+        return creImpl({}, str, ...values);
+    },
+    { cached: qreCached },
+) as QREFunction;
+
+export default qre;
+export { qre };
+
 qre.Error = CREError;
 
 // Fix some module importing problems
 qre.default = qre;
 qre.qre = qre;
-export { qre };
 
 // #endregion

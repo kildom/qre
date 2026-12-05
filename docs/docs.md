@@ -66,23 +66,21 @@ The `qre` tag function returns a standard [`RegExp`](https://developer.mozilla.o
 
 # Flags
 
-After the `qre` tag, you can specify one or more flags.
-The flags and tag are separated with a dot `.`.
-For example:
+Put flags at the beginning of the QRE expression. Prefix each flag with `@`; flags may
+be separated by whitespace or by commas/semicolons:
 
 ```javascriptwithcre
-let items = input.split(qre.ignoreCase.unicode`"and"`);
+let items = input.split(qre`@ignore-case @unicode; "and"`);
 ```
 
 Flag name | RegExp<br/>equivalent | Description
 ----|----|----
 `indices` | [`d`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/RegExp/hasIndices) | Generate indices.
 `global` | [`g`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/RegExp/global) | Do global search.
-`ignoreCase` | [`i`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/RegExp/ignoreCase) | Case-insensitive.
+`ignore-case` | [`i`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/RegExp/ignoreCase) | Case-insensitive.
 `legacy` | opposite of [`u`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/RegExp/unicode) | *HRE* support unicode surrogate pairs by default. This flag brings up old behavior which interprets surrogate pair as two separate characters and also disables `\u{}` and `\p{}`.
 `unicode` | [`v`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/RegExp/unicodeSets) | Upgraded unicode (v-mode).
 `sticky` | [`y`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/RegExp/sticky) | Sticky search.
-`cache` | | Use *HRE* cache, see below.
 
 You may notice that some RegExp flags are not listed above.
 The `m` and `s` flags are handled automatically by the *HRE* and you don't need to know
@@ -92,22 +90,21 @@ about their status.
 > The `unicode` (`v` in RegExp) flag is a recent addition to JavaScript's regular expressions,
 > so it may not be available on some older platforms.
 
-## Cache
+## Parsing policy: cached
 
 The regular expression can be cached, so once it get translated
-into RegExp, the *HRE* will return copy of same object for the same
-input string and interpolated values. It is done using `cache` flag that must be the,
-for example:
+into RegExp, the *HRE* will return a copy of the same object for the same
+input string and interpolated values. Use the `qre.cached` parsing policy:
 
 ```javascriptwithcre
-let match = input.match(qre.cache`repeat digit`);
+let match = input.match(qre.cached`repeat digit`);
 ```
 
 If high performance is your goal, better solution would be to put the expression
 in a variable just once and reuse it, for example in global `const`.
 
 > [!WARNING]
-> Be careful with the interpolation and cache. If interpolated values are
+> Be careful with interpolation and caching. If interpolated values are
 > changing, cache will keep regular expression for each value. Frequently changing
 > values may lead to memory leaks.
 
@@ -145,7 +142,7 @@ You have to escape backticks `` ` `` and interpolation begin sequence `${`.
 For example:
 
 ```javascriptwithcre
-let containsWarning = qre.ignoreCase`"warning"`.test(input);
+let containsWarning = qre`@ignore-case; "warning"`.test(input);
 let numberOfLines = input.match(qre`"\n"`).length + 1;
 let hasBacktick = qre`"\`"`.test(input);
 ```
@@ -205,7 +202,7 @@ let hasDigit = qre`digit`.test(input);
 Character class keyword can also be complemented with the `not` operator:
 
 ```javascriptwithcre
-let onlyDigits = input.replace(qre.global`not digit`, '');
+let onlyDigits = input.replace(qre`@global; not digit`, '');
 ```
 
 ### Unicode Property
@@ -378,7 +375,7 @@ Keyword | RegExp equivalent | Description | Aliases
 For example:
 
 ```javascriptwithcre
-let isJPEG = qre.ignoreCase`(".jpeg" or ".jpg"), end-of-text`.test(fileName);
+let isJPEG = qre`@ignore-case; (".jpeg" or ".jpg"), end-of-text`.test(fileName);
 ```
 
 Boundary assertion can be complemented with the `not` operator, for example:
@@ -461,7 +458,7 @@ escape it before using, the *HRE* will handle that for you.
 
 ```javascriptwithcre
 function hasVerbInAnyForm(text, verb) {
-    return qre.ignoreCase`
+    return qre`@ignore-case;
         word-boundary;
         "${verb}" or "${verb}s" or "${verb}es";
         word-boundary;
@@ -485,7 +482,7 @@ you must specify each character in the interpolated string - `abcdef`.
 ```javascriptwithcre
 function isInteger(text, isHex) {
     const additionalCharacters = isHex ? "abcdef" : "";
-    return qre.ignoreCase`
+    return qre`@ignore-case;
         start-of-text;
         at-least-1 [0-9${additionalCharacters}];
         end-of-text;
@@ -531,7 +528,7 @@ const number = qre`
 const ws = qre`repeat whitespace`;
 
 function validateJSONArrayOfNumbers(text) {
-    return qre.cache`
+    return qre.cached`
         begin-of-text, ${ws};  // Trim leading whitespaces
         "[", ${ws};            // Begin of array
         optional {             // Array can be empty
@@ -554,7 +551,7 @@ For example:
 ```javascriptwithcre
 function validateWord(text, allowEmpty) {
     let quantifier = allowEmpty ? 'repeat' : 'at-least-1';
-    return qre.cache`
+    return qre.cached`
         begin-of-text;
         ${quantifier} word-character;
         end-of-text;

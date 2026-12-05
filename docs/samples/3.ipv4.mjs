@@ -15,7 +15,9 @@ const ipv4number = qre`
     }
 `;
 
-const ipv4address = qre.global`
+const ipv4address = qre`
+    // Perform global matching
+    @global;
     // Disallow anything behind that reassembles IPv4 addresses
     lookbehind not (digit or ".");
     // Four numbers separated by dot

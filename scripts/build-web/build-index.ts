@@ -68,7 +68,7 @@ function readSources(): Sources {
 
     let sources: Sources = m?.groups as any;
     templateData.title = convertMarkdownText(sources.title, true);
-    templateData.copy = convertMarkdownText(sources.contentText.match(qre.cache`
+    templateData.copy = convertMarkdownText(sources.contentText.match(qre.cached`
         begin-of-line;
         copy: {
             repeat not term;
@@ -79,7 +79,7 @@ function readSources(): Sources {
 }
 
 function processMenu(menuText: string) {
-    let all = menuText.matchAll(qre.global.cache`
+    let all = menuText.matchAll(qre.cached`@global;
         begin-of-line;
         repeat whitespace;
         "*";
@@ -92,7 +92,7 @@ function processMenu(menuText: string) {
 }
 
 function processSubtitle(subtitlesText: string) {
-    let all = subtitlesText.matchAll(qre.global.cache`
+    let all = subtitlesText.matchAll(qre.cached`@global;
         begin-of-line;
         repeat whitespace;
         "*";
@@ -112,7 +112,7 @@ function processSubtitle(subtitlesText: string) {
 }
 
 function parseSections(text: string, level: number): { title: string, content: string }[] {
-    let all = text.matchAll(qre.global.cache`
+    let all = text.matchAll(qre.cached`@global;
         begin-of-line, ${level} "#";
         at-least-1 whitespace;
         title: repeat not term;

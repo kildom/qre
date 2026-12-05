@@ -20,9 +20,9 @@ import qre from '../src/qre';
 
 console.log('\n');
 
-const whitespaceWithoutNewLine = qre.legacy`[\r\t\v\f \xA0\uFEFF]`;
+const whitespaceWithoutNewLine = qre`@legacy; [\r\t\v\f \xA0\uFEFF]`;
 
-console.log(`const tokenRegExpBase = ${qre.sticky.legacy`
+console.log(`const tokenRegExpBase = ${qre`@sticky @legacy;
 repeat ${whitespaceWithoutNewLine};
 {
     begin: [{(];
@@ -41,6 +41,10 @@ repeat ${whitespaceWithoutNewLine};
         }
     }
     ":";
+} or {
+    flag: ("@", {
+        "indices" or "global" or "ignore-case" or "legacy" or "unicode" or "sticky";
+    }), lookahead ([\r\t\v\f \xA0\uFEFF\n,;] or end-of-line);
 } or {
     keyword: at-least-1 [a-zA-Z0-9\u2011\\-];
 } or {
@@ -71,7 +75,7 @@ repeat ${whitespaceWithoutNewLine};
 repeat ${whitespaceWithoutNewLine};
 `};\n`);
 
-console.log(`const tokenRegExpVMode = ${qre.sticky.legacy`
+console.log(`const tokenRegExpVMode = ${qre`@sticky @legacy;
 repeat ${whitespaceWithoutNewLine};
 {
     begin: [{(];
@@ -90,6 +94,10 @@ repeat ${whitespaceWithoutNewLine};
         }
     }
     ":";
+} or {
+    flag: ("@", {
+        "indices" or "global" or "ignore-case" or "legacy" or "unicode" or "sticky";
+    }), lookahead ([\r\t\v\f \xA0\uFEFF\n,;] or end-of-line);
 } or {
     keyword: at-least-1 [a-zA-Z0-9\u2011\\-];
 } or {

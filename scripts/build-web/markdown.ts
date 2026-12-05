@@ -32,12 +32,16 @@ export function registerExtensions() {
                 hljs.COMMENT(/\/\*/, /\*\//),
                 hljs.COMMENT(/\/\//, /$/),
                 {
+                    scope: 'meta',
+                    begin: /@(?:indices|global|ignore-case|legacy|unicode|sticky)(?=[\s,;]|$)/,
+                },
+                {
                     scope: 'literal',
-                    begin: qre.ignoreCase`"\\", [rnt0]`,
+                    begin: qre`@ignore-case; "\\", [rnt0]`,
                 },
                 {
                     scope: 'keyword',
-                    begin: qre.ignoreCase`
+                    begin: qre`@ignore-case;
                         optional ("lazy-" or "non-greedy-");
                         {
                             "optional";
@@ -99,7 +103,7 @@ export function registerExtensions() {
                 },
                 {
                     scope: 'type',
-                    begin: qre.ignoreCase`
+                    begin: qre`@ignore-case;
                         {
                             "end" or "start" or "begin", "-of-", "text" or "line";
                         } or {
@@ -120,7 +124,8 @@ export function registerExtensions() {
         name: 'javascriptwithcre',
         contains: [
             {
-                begin: /qre(?:\.[a-zA-Z0-9_.]+)?`/,
+                begin: /qre(?:\.cached)?`/,
+                beginScope: 'built_in',
                 end: /\B|\b/,
                 starts: {
                     begin: /\B|\b/,
@@ -177,7 +182,7 @@ export function registerExtensions() {
     showdown.extension('tryItLink', function () {
         let myext1 = {
             type: 'output',
-            regex: qre.global.ignoreCase`
+            regex: qre`@global @ignore-case;
                 "<p";
                 optional {
                     whitespace;
@@ -223,7 +228,7 @@ export function convertMarkdownText(markdown: string, simple: boolean): string {
     let html = mdConverter.makeHtml(markdown);
     html = html
         .replace(/&amp;nbsp;/g, ' ')
-        .replace(qre.global`".md", lookahead ["#]`, '.html');
+        .replace(qre`@global; ".md", lookahead ["#]`, '.html');
     if (simple) {
         html = removeTopLevelTag(html);
     }
@@ -231,7 +236,7 @@ export function convertMarkdownText(markdown: string, simple: boolean): string {
 }
 
 export function removeTopLevelTag(html: string): string {
-    return html.replace(qre.global.ignoreCase`
+    return html.replace(qre`@global @ignore-case;
         begin-of-text;
         repeat whitespace;
         "<", tag: repeat [a-z], lazy-repeat any, ">";

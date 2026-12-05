@@ -15,7 +15,7 @@ describe('Unicode', () => {
     if (doUpgraded) {
 
         test('Upgraded unicode', () => {
-            expect(qre.unicode`[\w--_]`).toStrictEqual(new RegExp('[\\w--_]', 'sv'));
+            expect(qre`@unicode; [\w--_]`).toStrictEqual(new RegExp('[\\w--_]', 'sv'));
         });
 
     } else {

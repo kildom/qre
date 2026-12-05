@@ -95,7 +95,7 @@ If you are using an HTML tag, the `qre` symbol is globally available and you don
 ```javascriptwithcre
 const inputText = "Hello World!!!";
 
-const pattern = qre.global`
+const pattern = qre`@global;
     at-least-1 word-char
 `;
 

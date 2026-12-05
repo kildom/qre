@@ -73,7 +73,7 @@ let grammar = {
                     "name": "entity.name.function",
                 },
                 {
-                    "match": qre.ignoreCase`
+                    "match": qre`@ignore-case;
                         word-boundary;
                         "match" or "not" or "or" or {
                             optional ("lazy-" or "non-greedy-");
@@ -103,7 +103,7 @@ let grammar = {
                     "name": "string.quoted.double"
                 },
                 {
-                    "match": qre.ignoreCase`
+                    "match": qre`@ignore-case;
                         word-boundary;
                         {
                             "end" or "start" or "begin";
@@ -121,7 +121,7 @@ let grammar = {
                     "name": "keyword.control"
                 },
                 {
-                    "match": qre.ignoreCase`
+                    "match": qre`@ignore-case;
                         {
                             word-boundary;
                             "any"
