@@ -10,6 +10,10 @@ const standaloneFiles = new Map([
     ['/standalone.html', resolve('standalone.html')],
     ['/standalone/qre.js', resolve(repositoryDirectory, 'dist/browser/qre.js')],
     ['/standalone/qre.min.js', resolve(repositoryDirectory, 'dist/browser/qre.min.js')],
+    ['/bundlers.html', resolve('bundlers.html')],
+    ['/bundles/esbuild-esm.js', resolve('main.mjs.esbuild.js')],
+    ['/bundles/esbuild-cjs.js', resolve('main.cjs.esbuild.js')],
+    ['/bundles/webpack.js', resolve('dist/main.webpack.js')],
 ]);
 const contentTypes = {
     '.html': 'text/html; charset=utf-8',
@@ -59,10 +63,13 @@ try {
     browser = await chromium.launch({ headless: true, timeout: 20_000 });
     const page = await browser.newPage();
     const pageErrors = [];
+    const consoleMessages = [];
     page.on('pageerror', error => pageErrors.push(error));
     page.on('console', message => {
         if (message.type() === 'error') {
             pageErrors.push(new Error(message.text()));
+        } else if (message.type() === 'log') {
+            consoleMessages.push(message.text());
         }
     });
 
@@ -95,6 +102,22 @@ try {
 
     await checkPage('/', ['result']);
     await checkPage('/standalone.html', ['standalone-normal', 'standalone-minified']);
+
+    const bundleLogStart = consoleMessages.length;
+    const bundleResponse = await page.goto(`${baseUrl}/bundlers.html`, {
+        waitUntil: 'load',
+        timeout: 10_000,
+    });
+    if (!bundleResponse?.ok()) {
+        throw new Error(`Bundler browser test returned HTTP ${bundleResponse?.status() ?? 'no response'}.`);
+    }
+    const bundleLogs = consoleMessages.slice(bundleLogStart);
+    const successLogs = bundleLogs.filter(message => message === '/OK/s');
+    if (successLogs.length !== 3) {
+        throw new Error(`Expected three successful browser bundle executions, received ${successLogs.length}.`);
+    }
+    console.log('esbuild ESM, esbuild CJS, and webpack bundles passed in Chromium');
+
     if (pageErrors.length) {
         throw new Error(`Browser reported an uncaught error: ${pageErrors.map(error => error.message).join('; ')}`);
     }
