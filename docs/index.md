@@ -32,40 +32,260 @@ You get the familiar JavaScript regex engine, with a more approachable way to wr
 
 ## Why Quick Regular Expressions?
 
-### You can use whitespaces
+### You can use whitespace
 
 Give your expression room to breathe.
 Use spaces, line breaks, and indentation to make its structure easier to follow.
+
+Both patterns match a simple identifier made of ASCII letters, digits, and underscores, optionally followed by `=` and a number.
+The QRE version lays out the same parts so you can see their structure.
+
+**Classic RegExp**
+
+```regexp
+^[A-Za-z_]\w*(?:\s*=\s*\d+)?$
+```
+
+**QRE**
+
+```qre
+begin-of-text;
+    [A-Za-z_];
+    repeat [A-Za-z0-9_];
+    optional {
+        repeat whitespace;
+        "=";
+        repeat whitespace;
+        at-least-1 digit;
+    }
+end-of-text;
+```
 
 ### You can use comments
 
 Add comments to explain parts of your expression.
 That makes the pattern easier to understand when you come back to it later.
 
-### You are using words
+Both patterns match leading whitespace at the start of the input.
+The comments explain what each part of the QRE pattern is for.
+
+**Classic RegExp**
+
+```regexp
+^\s*
+```
+
+**QRE**
+
+```qre
+begin-of-text;       // Start at the beginning of the input
+repeat whitespace;   // User input may start with whitespace
+```
+
+### You can use words
 
 Instead of asking readers to remember what each regex-specific symbol means, QRE lets you spell out many operations with descriptive words.
 The pattern itself can give readers clues about what it means, even before they have learned regular expression syntax.
+
+Both patterns find a simple arithmetic expression, such as `12 + 34`.
+
+**Classic RegExp**
+
+```regexp
+\d+\s*(?:\+|-|\*|\/)\s*\d+
+```
+
+**QRE**
+
+```qre
+at-least-1 digit;
+repeat whitespace;
+{
+    "+" or "-" or "*" or "/";
+}
+repeat whitespace;
+at-least-1 digit;
+```
 
 ### Maintenance is simpler
 
 QRE makes a pattern easier to understand up front, so you can focus on the change instead of first deciphering the pattern.
 With a long classic regular expression, people often have to map its brackets, groups, and nested pieces before they can confidently change it.
 
+**Change request:** Allow a 24-hour time to include optional seconds, like `09:30:15`.
+
+**Before**
+
+**Classic RegExp**
+
+```regexp
+^(?:[01]?\d|2[0-3]):[0-5]\d$
+```
+
+**QRE**
+
+```qre
+begin-of-text;
+    {
+        optional [01], digit;
+    } or {
+        "2", [0-3];
+    }
+    ":";
+    [0-5], digit;
+end-of-text;
+```
+
+**After**
+
+**Classic RegExp**
+
+```regexp
+^(?:[01]?\d|2[0-3]):[0-5]\d(?::[0-5]\d)?$
+```
+
+**QRE**
+
+```qre
+begin-of-text;
+    {
+        optional [01], digit;
+    } or {
+        "2", [0-3];
+    }
+    ":";
+    [0-5], digit;
+    optional {
+        ":";
+        [0-5], digit;
+    }
+end-of-text;
+```
+
+<!-- TODO: Animate the before-and-after edits in both patterns. -->
+
 ### Code review is faster and more accurate
 
 When the structure and intent are clear, code review can be faster and more accurate.
 Ever tried to review a change to a regular expression longer than 100 characters? You know the feeling.
 
-### You can reuse the expressions
+> “I need to match 12-hour times with AM/PM and 24-hour times without it. Have I written this pattern correctly?”
+
+**Classic RegExp**
+
+```regexp
+^(?:(?:1[0-2]|0?[1-9]):[0-5]\d(?::[0-5]\d)?|(?:2[0-3]|[01]?\d):[0-5]\d(?::[0-5]\d)?)(?:\s*(?:AM|PM))?$
+```
+
+**QRE**
+
+```qre
+begin-of-text;
+{
+    // 12-hour format
+    {
+        "1", [0-2];
+    } or {
+        optional "0", [1-9];
+    }
+    ":";
+    [0-5], digit;
+    optional {
+        ":";
+        [0-5], digit;
+    }
+} or {
+    // 24-hour format
+    {
+        "2", [0-3];
+    } or {
+        optional [01], digit;
+    }
+    ":";
+    [0-5], digit;
+    optional {
+        ":";
+        [0-5], digit;
+    }
+}
+optional {
+    repeat whitespace;
+    "AM" or "PM";
+}
+end-of-text;
+```
+
+**Answer: No.** It accepts `23:30 PM`, because the optional AM/PM suffix is outside both time formats. Put the suffix inside the 12-hour branch, where it belongs.
+
+<!-- TODO: Add active YES/NO controls and reveal the answer after a click. -->
+
+### You can reuse patterns
 
 Break a large expression into named pieces, then reuse those pieces wherever you need them.
 Like functions in your code, well-named regular expression fragments help keep complexity in check and make intent easier to see.
 
+The separator is a reusable piece: it allows whitespace before and after a comma.
+The same separator is used twice to match three integers.
+
+**Classic RegExp**
+
+```regexp
+^\d+\s*,\s*\d+\s*,\s*\d+$
+```
+
+**QRE**
+
+```javascriptwithqre
+import qre from "qre";
+
+const digits = qre`at-least-1 digit`;
+const separator = qre`
+    repeat whitespace;
+    ",";
+    repeat whitespace;
+`;
+
+const integerTriplet = qre`
+    begin-of-text;
+    ${digits};
+    ${separator};
+    ${digits};
+    ${separator};
+    ${digits};
+    end-of-text;
+`;
+```
+
 ### A syntax humans can read
 
 A long, cramped regular expression can feel like an esoteric language.
-QRE lays out its structure and spells out intent, so you spend less time decoding punctuation and more time working with the pattern.
+This pattern matches a signed decimal number, with an optional fractional part and exponent.
+
+**Classic RegExp**
+
+```regexp
+^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$
+```
+
+**QRE**
+
+```qre
+begin-of-text;
+optional [+-];
+{
+    at-least-1 digit;
+    optional (".", repeat digit);
+} or {
+    ".";
+    at-least-1 digit;
+}
+optional {
+    [eE];
+    optional [+-];
+    at-least-1 digit;
+}
+end-of-text;
+```
 
 ## Get started
 
