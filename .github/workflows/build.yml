@@ -16,7 +16,7 @@ on:
         type: choice
         required: true
         description: Create a beta release
-        default: 'no'
+        default: 'yes'
         options:
         - 'no'
         - 'yes'
@@ -41,7 +41,6 @@ jobs:
         cd ../..
         npm run build-web
         npm run test
-        npm pack
         VERSION="$(node scripts/show-version.mjs)"
         if [[ "${{ github.event.inputs.release }}" == "yes" && "${{ github.event.inputs.beta }}" == "yes" ]]; then
           BETA_NUMBER=$(git tag --list "v${VERSION}-beta.*" | sed -n 's/^.*-beta\.\([0-9][0-9]*\)$/\1/p' | sort -n | tail -n 1)
@@ -50,24 +49,21 @@ jobs:
           else
             BETA_NUMBER=$((BETA_NUMBER + 1))
           fi
-          echo "RELEASE_TAG=v${VERSION}-beta.${BETA_NUMBER}" >> "$GITHUB_ENV"
+          PACKAGE_VERSION="${VERSION}-beta.${BETA_NUMBER}"
+          npm version "$PACKAGE_VERSION" --no-git-tag-version
+          echo "RELEASE_TAG=v${PACKAGE_VERSION}" >> "$GITHUB_ENV"
         else
           echo "RELEASE_TAG=v${VERSION}" >> "$GITHUB_ENV"
         fi
+        npm pack
         sudo apt-get install zip
         cd dist/browser
         zip -r ../../qre-browser.zip *
-    - name: Release
-      uses: softprops/action-gh-release@v1
+    - name: Verify npm authentication
       if: "${{ github.event.inputs.release == 'yes' }}"
-      with:
-        files: |
-          ./qre-*.tgz
-          ./qre-*.zip
-        draft: false
-        tag_name: ${{ env.RELEASE_TAG }}
-        fail_on_unmatched_files: true
-        generate_release_notes: true
+      env:
+        NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      run: npm whoami --registry=https://registry.npmjs.org/
     - name: NPM Publish
       if: "${{ github.event.inputs.release == 'yes' }}"
       env:
@@ -78,6 +74,18 @@ jobs:
         else
           npm publish
         fi
+    - name: Release
+      uses: softprops/action-gh-release@v1
+      if: "${{ github.event.inputs.release == 'yes' }}"
+      with:
+        files: |
+          ./qre-*.tgz
+          ./qre-*.zip
+        draft: false
+        tag_name: ${{ env.RELEASE_TAG }}
+        target_commitish: ${{ github.ref_name }}
+        fail_on_unmatched_files: true
+        generate_release_notes: true
     - name: Prepare an Artifact
       run: |
         cd web
