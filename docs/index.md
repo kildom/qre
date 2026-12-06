@@ -166,8 +166,8 @@ end-of-text;
 
 ### Code review is faster and more accurate
 
-When the structure and intent are clear, code review can be faster and more accurate.
-Ever tried to review a change to a regular expression longer than 100 characters? You know the feeling.
+Reviewing a 100-character regex can feel like reading an ancient inscription.
+A younger colleague asks:
 
 > “I need to match 12-hour times with AM/PM and 24-hour times without it. Have I written this pattern correctly?”
 
@@ -176,6 +176,18 @@ Ever tried to review a change to a regular expression longer than 100 characters
 ```regexp
 ^(?:(?:1[0-2]|0?[1-9]):[0-5]\d(?::[0-5]\d)?|(?:2[0-3]|[01]?\d):[0-5]\d(?::[0-5]\d)?)(?:\s*(?:AM|PM))?$
 ```
+
+**What do you answer?**
+
+* Yes. You can use it in production code.
+* No. You need to fix it.
+* “How the hell would I know? Who writes such regular expressions?”
+
+<!-- TODO: Make these choices active. After a selection, show the same question with the QRE version. -->
+
+**Same question, now in QRE:**
+
+> “I need to match 12-hour times with AM/PM and 24-hour times without it. Have I written this pattern correctly?”
 
 **QRE**
 
@@ -215,9 +227,12 @@ optional {
 end-of-text;
 ```
 
-**Answer: No.** It accepts `23:30 PM`, because the optional AM/PM suffix is outside both time formats. Put the suffix inside the 12-hour branch, where it belongs.
+**What do you answer now?**
 
-<!-- TODO: Add active YES/NO controls and reveal the answer after a click. -->
+* Yes. You can use it in production code.
+* No. It accepts `23:30 PM`, because the optional AM/PM suffix is outside both time formats. Put the suffix inside the 12-hour branch, where it belongs.
+
+<!-- TODO: Make the QRE choices active and show whether the selected answer is correct. -->
 
 ### You can reuse patterns
 
