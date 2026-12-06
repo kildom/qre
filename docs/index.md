@@ -12,7 +12,7 @@
 * organize your RegExp.
 * maintain your RegExp.
 * review your RegExp.
-* express in words your RegExp.
+* explain your RegExp.
 * reuse your RegExp.
 * improve your RegExp.
 
@@ -20,46 +20,52 @@
 
 ### Regular expression syntax redefined
 
-The "Quick Regular Expressions" give an alternative syntax for regular expressions.
-The main goal is to introduce a syntax that is easily manageable in complex regular expressions.
+Quick Regular Expressions (QRE) give you a different way to write regular expressions.
+The matching logic stays familiar; the syntax is what changes.
+QRE lets you lay out a pattern in words and in a structure that makes its intent easier to see.
 
 ### Under the hood
 
-The module is still using a standard JavaScript's [`RegExp`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/RegExp) object.
-Essentially, it is a runtime transpiler that converts "Quick Regular Expression" into a classic regular expression.
+QRE uses JavaScript's built-in [`RegExp`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/RegExp) object.
+At runtime, it translates a Quick Regular Expression into a standard JavaScript regular expression.
+You get the familiar JavaScript regex engine, with a more approachable way to write the pattern.
 
 ## Why Quick Regular Expressions?
 
 ### You can use whitespaces
 
-Organize your expression structure with spaces, new lines, and indentation.
+Give your expression room to breathe.
+Use spaces, line breaks, and indentation to make its structure easier to follow.
 
 ### You can use comments
 
-A good comment can clarify an expression a lot making it easier to understand later.
+Add comments to explain parts of your expression.
+That makes the pattern easier to understand when you come back to it later.
 
 ### You are using words
 
-The words are significantly more readable than some arbitrarily selected special characters.
+Instead of asking readers to remember what each regex-specific symbol means, QRE lets you spell out many operations with descriptive words.
+The pattern itself can give readers clues about what it means, even before they have learned regular expression syntax.
 
 ### Maintenance is simpler
 
-If you want to make a change in a well-structured expression, you simply do it.
-With complex classic regular expressions, first, you have to parse it in your head, track brackets, and groups, and divide it into pieces.
+QRE makes a pattern easier to understand up front, so you can focus on the change instead of first deciphering the pattern.
+With a long classic regular expression, people often have to map its brackets, groups, and nested pieces before they can confidently change it.
 
 ### Code review is faster and more accurate
 
-It is easier to understand well-structured expressions and changes in such expressions.
-Have you ever tried to review changes in regular expressions that are longer than 100 characters?
+When the structure and intent are clear, code review can be faster and more accurate.
+Ever tried to review a change to a regular expression longer than 100 characters? You know the feeling.
 
 ### You can reuse the expressions
 
-You can put pieces of your expression into variables and reuse them multiple times later.
-It is like splitting your code into functions.
+Break a large expression into named pieces, then reuse those pieces wherever you need them.
+Like functions in your code, well-named regular expression fragments help keep complexity in check and make intent easier to see.
 
-### You are using sane syntax
+### A syntax humans can read
 
-Long and complex regular expressions look like some esoteric programming languages created just to make the code unreadable.
+A long, cramped regular expression can feel like an esoteric language.
+QRE lays out its structure and spells out intent, so you spend less time decoding punctuation and more time working with the pattern.
 
 ## Get started
 
@@ -69,14 +75,14 @@ Long and complex regular expressions look like some esoteric programming languag
 npm install qre
 ```
 
-Or, if you prefer to [download](https://github.com/kildom/qre/releases/latest/download/qre-browser.zip)
-and use in an HTML tag:
+For a browser-only setup, [download the browser build](https://github.com/kildom/qre/releases/latest/download/qre-browser.zip),
+unpack it, and include `qre.min.js` in your page:
 
 ```html
 <script src="qre.min.js"></script>
 ```
 
-### Import module
+### Use it in JavaScript
 
 ```javascriptwithqre
 import qre from "qre";
@@ -88,7 +94,7 @@ Or, if you are using CommonJS:
 const qre = require("qre");
 ```
 
-If you are using an HTML tag, the `qre` symbol is globally available and you don't need to import anything.
+When you load the browser build with a `<script>` tag, `qre` is available globally, so you don't need an import.
 
 ### Write your first Quick Regular Expression
 
@@ -99,16 +105,18 @@ const pattern = qre`@global;
     at-least-1 word-char
 `;
 
-const words = inputText.match(pattern);
+const matches = inputText.match(pattern);
 
-console.log(words);
+console.log(matches);
 ```
+
+This finds each run of word characters. For this input, it logs `["Hello", "World"]`.
 
 ### Learn more
 
-* [Learn basics with the **tutorial**](tutorial.html)
+* [Learn the basics in the **tutorial**](tutorial.html)
 
-* [Learn details from the **documentation**](docs.html)
+* Read the full [**documentation**](docs.html)
 
 * <a href="https://kildom.github.io/qre-web-demo/" target="qre-web-demo">Experiment with <b>web demo</b></a>
 
