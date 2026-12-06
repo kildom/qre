@@ -1,6 +1,6 @@
 {
   "name": "qre",
-  "version": "0.2.6",
+  "version": "0.3.0",
   "description": "Quick Regular Expressions - a different approach to the regular expressions syntax.",
   "main": "./dist/cjs/qre.cjs",
   "module": "./dist/esm/qre.mjs",
@@ -24,6 +24,7 @@
     "@types/underscore": "^1.13.0",
     "esbuild": "^0.27.2",
     "fflate": "^0.8.2",
+    "playwright": "^1.65.2",
     "showdown": "^2.1.0",
     "showdown-highlight": "^3.1.0",
     "ts-node": "^10.9.2",
@@ -41,7 +42,7 @@
     "build-web": "npx tsx scripts/build-web/build.ts",
     "test": "npm run test-unit run && npm run test-imports",
     "test-unit": "npx vitest",
-    "test-imports": "npx ts-node --swc test/test-imports/run-test.ts"
+    "test-imports": "npx playwright install --only-shell chromium && npx ts-node --swc test/test-imports/run-test.ts"
   },
   "repository": {
     "type": "git",

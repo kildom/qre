@@ -20,6 +20,7 @@ function run(command: string, ...args: (SpawnSyncOptions | string)[]): void {
 }
 
 run('npm run build');
+run('npm run build-web');
 run('npm pack');
 
 fs.rmSync('./temp/test-import', { recursive: true, force: true });

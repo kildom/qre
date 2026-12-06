@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>QRE standalone script test</title>
+</head>
+<body>
+    <script>
+        function testStandaloneQre(resultId, previousQre) {
+            const result = document.getElementById(resultId);
+            try {
+                const qre = window.qre;
+                if (typeof qre !== 'function') {
+                    throw new Error('The standalone script did not expose the qre global.');
+                }
+                if (previousQre && qre === previousQre) {
+                    throw new Error('The standalone script did not replace the qre global.');
+                }
+
+                const pattern = qre`@legacy; "OK"`;
+                if (!pattern.test('OK')) {
+                    throw new Error('The generated expression did not match.');
+                }
+
+                let caughtQreError = false;
+                try {
+                    qre`@legacy; error`;
+                } catch (error) {
+                    caughtQreError = error instanceof qre.Error;
+                }
+                if (!caughtQreError) {
+                    throw new Error('The expected QRE error was not thrown.');
+                }
+
+                result.dataset.status = 'passed';
+                result.textContent = 'Standalone script test passed';
+            } catch (error) {
+                result.dataset.status = 'failed';
+                result.textContent = error instanceof Error ? error.message : String(error);
+            }
+        }
+    </script>
+
+    <output id="standalone-normal" data-status="running">Running normal standalone script test</output>
+    <script src="/standalone/qre.js"></script>
+    <script>
+        window.qreFromNormal = window.qre;
+        testStandaloneQre('standalone-normal');
+    </script>
+
+    <output id="standalone-minified" data-status="running">Running minified standalone script test</output>
+    <script src="/standalone/qre.min.js"></script>
+    <script>
+        testStandaloneQre('standalone-minified', window.qreFromNormal);
+    </script>
+</body>
+</html>
