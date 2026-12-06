@@ -1260,6 +1260,7 @@ type CacheNode = Map<string | number, CacheNode | RegExp>;
 const cache = new Map<string, CacheNode | RegExp>();
 const cacheExpId = new WeakMap<RegExp, number>();
 let cacheExpIdLast = 1;
+const lazyQREExpressions = new WeakSet<Function>();
 
 
 function qreImpl(flags: Partial<Flags>, str: TemplateStringsArray, ...values: any[]): RegExp {
@@ -1272,6 +1273,9 @@ function qreImpl(flags: Partial<Flags>, str: TemplateStringsArray, ...values: an
 
         for (let i = 0; i < values.length; i++) {
             let value = values[i];
+            if (typeof value === 'function' && lazyQREExpressions.has(value)) {
+                value = value();
+            }
             input += prefix + i + '}' + raw[i + 1];
             if (value instanceof RegExp && (value as any)[verboseRegExpInfo]) {
                 valuesProcessed.push((value as any)[verboseRegExpInfo] as ExpressionTokenized);
@@ -1338,9 +1342,24 @@ function qreCached(str: TemplateStringsArray, ...values: any[]): RegExp {
     return qreImpl({ cache: true }, str, ...values);
 }
 
+type LazyQRE = () => RegExp;
+
+function qreLazy(str: TemplateStringsArray, ...values: any[]): LazyQRE {
+    let result: RegExp | undefined;
+    const lazyExpression: LazyQRE = () => {
+        if (!result) {
+            result = qreImpl({}, str, ...values);
+        }
+        return result;
+    };
+    lazyQREExpressions.add(lazyExpression);
+    return lazyExpression;
+}
+
 interface QREFunction {
     (str: TemplateStringsArray, ...values: any[]): RegExp;
     cached: (str: TemplateStringsArray, ...values: any[]) => RegExp;
+    lazy: (str: TemplateStringsArray, ...values: any[]) => LazyQRE;
     Error: typeof QREError;
     default: QREFunction;
     qre: QREFunction;
@@ -1350,7 +1369,7 @@ const qre = Object.assign(
     function qre(str: TemplateStringsArray, ...values: any[]): RegExp {
         return qreImpl({}, str, ...values);
     },
-    { cached: qreCached },
+    { cached: qreCached, lazy: qreLazy },
 ) as QREFunction;
 
 export default qre;

@@ -124,7 +124,7 @@ export function registerExtensions() {
         name: 'javascriptwithqre',
         contains: [
             {
-                begin: /qre(?:\.cached)?`/,
+                begin: /qre(?:\.(?:cached|lazy))?`/,
                 beginScope: 'built_in',
                 end: /\B|\b/,
                 starts: {

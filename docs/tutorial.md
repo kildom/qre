@@ -143,6 +143,22 @@ Hello Quick Regular Expressions!!!
 /world/imsu
 ```
 
+## Parsing policies
+
+By default, QRE parses an expression immediately. Use `qre.lazy` to delay parsing
+until you call the returned function. A lazy expression can also be interpolated
+into another lazy expression:
+
+```javascriptwithqre
+const word = qre.lazy`"quick"`;
+const sentence = qre.lazy`begin-of-text, ${word}, " expressions", end-of-text`;
+const pattern = sentence();
+```
+
+The first call parses and stores the RegExp. Further calls return that same RegExp
+instance. The `qre.cached` policy is available when you want the existing cache-based
+behavior instead.
+
 # Character classes
 
 Another simple expression in the QRE is [character class](docs.md#character-class) that works exactly the same and has the same syntax as standard [RexExp character class](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Regular_expressions/Character_class).

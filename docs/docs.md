@@ -108,6 +108,26 @@ in a variable just once and reuse it, for example in global `const`.
 > changing, cache will keep regular expression for each value. Frequently changing
 > values may lead to memory leaks.
 
+## Parsing policy: lazy
+
+Use `qre.lazy` to defer parsing until the returned function is called. The first
+call parses the expression and stores its RegExp; later calls return that same
+RegExp instance. Syntax errors are therefore reported on the first call.
+
+```javascriptwithqre
+let getPattern = qre.lazy`repeat digit`;
+let pattern = getPattern();
+```
+
+Lazy expressions can be interpolated into other lazy expressions. The inner
+expression is resolved when the outer expression is first called:
+
+```javascriptwithqre
+let word = qre.lazy`repeat word-char`;
+let identifier = qre.lazy`begin-of-text, ${word}, end-of-text`;
+let pattern = identifier();
+```
+
 # Syntax
 
 > [!NOTE]
