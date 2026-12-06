@@ -12,6 +12,14 @@ on:
         options:
         - 'no'
         - 'yes'
+      beta:
+        type: choice
+        required: true
+        description: Create a beta release
+        default: 'no'
+        options:
+        - 'no'
+        - 'yes'
 jobs:
   build-node18:
     runs-on: ubuntu-latest
@@ -36,6 +44,8 @@ jobs:
         registry-url: 'https://registry.npmjs.org'
     - name: Checkout
       uses: actions/checkout@v4.1.1
+      with:
+        fetch-depth: 0
     - name: Install, build, check and test
       run: |
         npm install
@@ -46,7 +56,18 @@ jobs:
         npm run build-web
         npm run test
         npm pack
-        echo RELEASE_TAG=v`node scripts/show-version.mjs` >> "$GITHUB_ENV"
+        VERSION="$(node scripts/show-version.mjs)"
+        if [[ "${{ github.event.inputs.release }}" == "yes" && "${{ github.event.inputs.beta }}" == "yes" ]]; then
+          BETA_NUMBER=$(git tag --list "v${VERSION}-beta.*" | sed -n 's/^.*-beta\.\([0-9][0-9]*\)$/\1/p' | sort -n | tail -n 1)
+          if [[ -z "$BETA_NUMBER" ]]; then
+            BETA_NUMBER=1
+          else
+            BETA_NUMBER=$((BETA_NUMBER + 1))
+          fi
+          echo "RELEASE_TAG=v${VERSION}-beta.${BETA_NUMBER}" >> "$GITHUB_ENV"
+        else
+          echo "RELEASE_TAG=v${VERSION}" >> "$GITHUB_ENV"
+        fi
         sudo apt-get install zip
         cd dist/browser
         zip -r ../../qre-browser.zip *
@@ -66,7 +87,11 @@ jobs:
       env:
         NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
       run: |
-        npm publish
+        if [[ "${{ github.event.inputs.beta }}" == "yes" ]]; then
+          npm publish --tag beta
+        else
+          npm publish
+        fi
     - name: Prepare an Artifact
       run: |
         cd web
