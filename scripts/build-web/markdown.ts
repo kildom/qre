@@ -136,7 +136,7 @@ export function registerExtensions() {
             },
             {
                 scope: 'regexp',
-                begin: qre`"/", lookahead not "/"`,
+                begin: qre`"/", negative-lookahead "/"`,
                 end: /\/[gimuvsy]*/,
                 contains: [
                     { begin: qre`"\\", any` },

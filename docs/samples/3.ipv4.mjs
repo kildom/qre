@@ -19,7 +19,7 @@ const ipv4address = qre`
     // Perform global matching
     @global;
     // Disallow anything behind that reassembles IPv4 addresses
-    lookbehind not (digit or ".");
+    negative-lookbehind (digit or ".");
     // Four numbers separated by dot
     ${ipv4number};
     3-times {
@@ -27,7 +27,7 @@ const ipv4address = qre`
         ${ipv4number};
     }
     // Disallow anything ahead that reassembles IPv4 addresses
-    lookahead not (digit or ".");
+    negative-lookahead (digit or ".");
 `;
 
 // Usage

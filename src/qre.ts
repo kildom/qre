@@ -965,14 +965,10 @@ class LookGroup extends InvertibleNode {
     public static create(token: Token, ctx: Context) {
         let obj: LookGroup | undefined = undefined;
         let m: RegExpMatchArray | null;
-        if (token.type === TokenType.Keyword && (m = token.text.match(/^look-?(ahead|behind)$/))) {
-            obj = new LookGroup(false);
+        if (token.type === TokenType.Keyword && (m = token.text.match(/^(?:(?:negative|neg)-)?look-?(ahead|behind)$/))) {
+            let negative = /^(?:negative|neg)-/.test(token.text);
+            obj = new LookGroup(negative);
             obj.ahead = m[1] === 'ahead';
-            let notToken = ctx.peek();
-            if (notToken?.type === TokenType.Keyword && notToken.text === 'not') {
-                ctx.read();
-                obj.negative = true;
-            }
             obj.child = parseLeaf(ctx);
         }
         return obj;
@@ -1154,7 +1150,9 @@ function parseLeaf(ctx: Context): Node {
 
     if (token.type === TokenType.Keyword && token.text === 'not') {
         node = parseLeaf(ctx);
-        if (node instanceof InvertibleNode) {
+        if (node instanceof LookGroup) {
+            throw ctx.error(token, 'The "not" keyword cannot be applied to a look assertion. Use "negative-lookahead" or "negative-lookbehind" instead.');
+        } else if (node instanceof InvertibleNode) {
             node.negative = !node.negative;
         } else {
             throw ctx.error(token, 'The "not" keyword is not allowed before this expression.');

@@ -14,6 +14,8 @@ Operator | Name | Precedence | Comment
 *`NAME`* `:` | Named capturing<br>group | 3
 `lookahead` | Lookahead assertion | 3
 `lookbehind` | lookbehind assertion | 3
+`negative-lookahead` | Negative lookahead assertion | 3 | `neg-lookahead`
+`negative-lookbehind` | Negative lookbehind assertion | 3 | `neg-lookbehind`
 `optional` | Optional quantifier | 3 | 0 to 1 times
 `repeat` | Unlimited quantifier | 3 | 0 to ∞ times
 `at‑least‑N` | Lower limit quantifier | 3 | N to ∞ times

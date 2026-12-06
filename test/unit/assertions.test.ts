@@ -19,4 +19,21 @@ describe('Assertions', () => {
         expect(qre`not begin-of-text, not begin-of-line, not end-of-line, not end-of-text`).toStrictEqual(/(?<!^)(?<![\r\n\u2028\u2029]|^)(?![\r\n\u2028\u2029]|$)(?!$)/su);
         expect(qre`not start-of-text, not start-of-line`).toStrictEqual(/(?<!^)(?<![\r\n\u2028\u2029]|^)/su);
     });
+
+    test('Lookahead and lookbehind assertions', () => {
+        expect(qre`lookahead [a-z]`).toStrictEqual(/(?=[a-z])/su);
+        expect(qre`negative-lookahead [a-z]`).toStrictEqual(/(?![a-z])/su);
+        expect(qre`neg-lookahead [a-z]`).toStrictEqual(/(?![a-z])/su);
+        expect(qre`lookbehind [a-z]`).toStrictEqual(/(?<=[a-z])/su);
+        expect(qre`negative-lookbehind [a-z]`).toStrictEqual(/(?<![a-z])/su);
+        expect(qre`neg-lookbehind [a-z]`).toStrictEqual(/(?<![a-z])/su);
+
+        expect(qre`lookahead not [a-z]`).toStrictEqual(/(?=[^a-z])/su);
+        expect(qre`negative-lookahead [a-z]`.test('')).toBe(true);
+        expect(qre`lookahead not [a-z]`.test('')).toBe(false);
+        expect(() => qre`not lookahead [a-z]`).toThrow(/cannot be applied to a look assertion/);
+        expect(() => qre`not lookbehind [a-z]`).toThrow(/cannot be applied to a look assertion/);
+        expect(() => qre`not negative-lookahead [a-z]`).toThrow(/cannot be applied to a look assertion/);
+        expect(() => qre`not negative-lookbehind [a-z]`).toThrow(/cannot be applied to a look assertion/);
+    });
 });

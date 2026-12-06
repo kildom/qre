@@ -376,7 +376,6 @@ Operand | Matching with `not` operator | Examples
 Any character class | Complement of the class | `not [abc]`, `not digit`, `not property<Letter>`
 One character | Anything other than that character | `not \n`, `not "x"`
 Boundary assertion | Negative boundary assertion | `not end‑of‑line`, `not word‑boundary`
-Look ahead and look behind assertion | Inverse of that assertion | `not look-ahead "x"`
 
 ## Assertions
 
@@ -413,9 +412,9 @@ Keyword | Description | Alias
 --------|-----|---
 `lookahead` | Matches the following atom against text after current position | `look‑ahead`
 `lookbehind` | Matches the following atom against text before current position | `look‑behind`
+`negative-lookahead` | Asserts that the following atom does not match after current position | `neg‑lookahead`
+`negative-lookbehind` | Asserts that the following atom does not match before current position | `neg‑lookbehind`
 
-You can add `not` keyword before or after `lookahead` and `lookbehind` keyword
-to get Negated assertion.
 
 ## Capturing
 
