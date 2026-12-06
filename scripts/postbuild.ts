@@ -18,6 +18,8 @@ for (let dest of [CJS_FILE, MJS_FILE]) {
     }
 }
 
+fs.copyFileSync('./dist/esm/qre.d.ts', './dist/esm/qre.d.mts');
+
 let text = fs.readFileSync(CJS_FILE, 'utf8');
 let text2 = text.replace(CJS_FROM, CJS_TO);
 if (text2 === text) {

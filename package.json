@@ -6,9 +6,14 @@
   "module": "./dist/esm/qre.mjs",
   "types": "./dist/cjs/qre.d.ts",
   "exports": {
-    "types": "./dist/cjs/qre.d.ts",
-    "require": "./dist/cjs/qre.cjs",
-    "import": "./dist/esm/qre.mjs"
+    "require": {
+      "types": "./dist/cjs/qre.d.ts",
+      "default": "./dist/cjs/qre.cjs"
+    },
+    "import": {
+      "types": "./dist/esm/qre.d.mts",
+      "default": "./dist/esm/qre.mjs"
+    }
   },
   "directories": {
     "doc": "docs",

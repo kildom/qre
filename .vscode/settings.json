@@ -9,4 +9,5 @@
     "editor.unicodeHighlight.ambiguousCharacters": true,
     "livePreview.autoRefreshPreview": "On Changes to Saved Files",
     "vitest.enable": true,
+    "js/ts.tsdk.path": "node_modules/typescript/lib",
 }
