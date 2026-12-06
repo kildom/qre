@@ -15,7 +15,11 @@
         "test10": "npx tsc --noEmit --strict --target ES2020 --module ESNext --moduleResolution Bundler main.ts",
         "test11": "npx vite build --config vite.config.js && node dist-vite/main.vite.js",
         "test12": "npx vite build --config vite.browser.config.js",
-        "test13": "node ../../test/test-imports/browser-test.mjs"
+        "test13": "node ../../test/test-imports/browser-test.mjs",
+        "test14": "deno run --allow-read --node-modules-dir=manual main.mjs",
+        "test15": "deno run --allow-read --node-modules-dir=manual main.ts",
+        "test16": "deno check --node-modules-dir=manual main.ts",
+        "test17": "npx tsx main.ts"
     },
     "dependencies": {
         "qre": "^0.0.1"
@@ -23,6 +27,7 @@
     "devDependencies": {
         "esbuild": "^0.20.0",
         "ts-node": "^10.9.2",
+        "tsx": "^4.21.0",
         "typescript": "^5.3.3",
         "vite": "^7.0.0",
         "webpack": "^5.90.0",
