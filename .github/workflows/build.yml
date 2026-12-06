@@ -21,22 +21,8 @@ on:
         - 'no'
         - 'yes'
 jobs:
-  build-node18:
-    runs-on: ubuntu-latest
-    steps:
-    - uses: actions/setup-node@v4
-      with:
-        node-version: '18.x'
-    - name: Checkout
-      uses: actions/checkout@v4.1.1
-    - name: Install, build, check and test
-      run: |
-        npm install
-        npm run build
-        npm run test
   build:
     runs-on: ubuntu-latest
-    needs: build-node18
     steps:
     - uses: actions/setup-node@v4
       with:
